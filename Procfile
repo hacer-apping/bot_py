@@ -1,1 +1,1 @@
-worker: python sager.py
+web: python sager.py
