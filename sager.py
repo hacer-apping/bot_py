@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import json
+from aiohttp import web
 from telethon import TelegramClient, events
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command, StateFilter
@@ -20,6 +21,7 @@ BOT_TOKEN = os.environ.get('BOT_TOKEN', 'your_bot_token')
 ADMIN_IDS = [int(x) for x in os.environ.get('ADMIN_IDS', '123456789').split(',')]
 SESSION_NAME = 'sager_personal'
 CONFIG_FILE = 'config.json'
+PORT = int(os.environ.get('PORT', 10000))
 
 DEFAULT_AD = """📲 𝑺𝑨𝑸𝑬𝑹 | خدمات هكر واختراق #
 
@@ -54,8 +56,8 @@ DEFAULT_CONFIG = {
     'auto_enabled': False,
     'reply_enabled': True,
     'reply_cooldown': 600,
-    'delay_between_messages': 1.5,
-    'max_concurrent': 5,
+    'delay_between_messages': 2,
+    'max_concurrent': 3,
     'muted_groups': [],
     'admin_ids': ADMIN_IDS
 }
@@ -81,6 +83,23 @@ config = load_config()
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+# ===========================
+# ====== سيرفر HTTP =========
+# ===========================
+async def health_check(request):
+    return web.Response(text="SAQER Bot is running! ✅")
+
+async def start_http_server():
+    app = web.Application()
+    app.router.add_get('/', health_check)
+    app.router.add_get('/health', health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', PORT)
+    await site.start()
+    logger.info(f"🌐 HTTP server running on port {PORT}")
+
 
 # ===========================
 # ======== Userbot =========
@@ -506,6 +525,8 @@ async def process_concurrent(message: types.Message, state: FSMContext):
 # ======= التشغيل ===========
 # ===========================
 async def main():
+    await start_http_server()
+
     await user_client.start(phone=PHONE_NUMBER)
     me = await user_client.get_me()
     print(f"👤 Userbot: {me.first_name} ({me.phone})")
