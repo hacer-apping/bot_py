@@ -3,8 +3,8 @@ import logging
 import os
 import json
 from telethon import TelegramClient, events
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import Command
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command, StateFilter
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -438,7 +438,10 @@ async def handle_cb(callback: CallbackQuery, state: FSMContext):
         await callback.answer(f"📤 جاري الإرسال في {count} مجموعة")
 
 
-@dp.message(state=EditState.waiting_ad)
+# ===========================
+# ==== استقبال النصوص =======
+# ===========================
+@dp.message(F.text, StateFilter(EditState.waiting_ad))
 async def process_ad(message: types.Message, state: FSMContext):
     config['ad_message'] = message.text
     save_config(config)
@@ -446,7 +449,7 @@ async def process_ad(message: types.Message, state: FSMContext):
     await message.answer("✅ تم تعديل الإعلان!", reply_markup=main_kb())
 
 
-@dp.message(state=EditState.waiting_interval)
+@dp.message(F.text, StateFilter(EditState.waiting_interval))
 async def process_interval(message: types.Message, state: FSMContext):
     try:
         mins = int(message.text)
@@ -460,7 +463,7 @@ async def process_interval(message: types.Message, state: FSMContext):
         await message.answer("❌ أرسل رقم صحيح (1 أو أكثر)")
 
 
-@dp.message(state=EditState.waiting_cooldown)
+@dp.message(F.text, StateFilter(EditState.waiting_cooldown))
 async def process_cooldown(message: types.Message, state: FSMContext):
     try:
         val = int(message.text)
@@ -474,7 +477,7 @@ async def process_cooldown(message: types.Message, state: FSMContext):
         await message.answer("❌ أرسل رقم صحيح أكبر من 30")
 
 
-@dp.message(state=EditState.waiting_delay)
+@dp.message(F.text, StateFilter(EditState.waiting_delay))
 async def process_delay(message: types.Message, state: FSMContext):
     try:
         val = float(message.text)
@@ -488,7 +491,7 @@ async def process_delay(message: types.Message, state: FSMContext):
         await message.answer("❌ أرسل رقم صحيح أكبر من 0.5")
 
 
-@dp.message(state=EditState.waiting_concurrent)
+@dp.message(F.text, StateFilter(EditState.waiting_concurrent))
 async def process_concurrent(message: types.Message, state: FSMContext):
     try:
         val = int(message.text)
