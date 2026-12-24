@@ -1,3 +1,2 @@
 telethon
-pycryptodome
-aiohttp
+aiogram
