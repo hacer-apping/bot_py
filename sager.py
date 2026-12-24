@@ -438,9 +438,6 @@ async def handle_cb(callback: CallbackQuery, state: FSMContext):
         await callback.answer(f"📤 جاري الإرسال في {count} مجموعة")
 
 
-# ===========================
-# ==== استقبال النصوص =======
-# ===========================
 @dp.message(F.text, StateFilter(EditState.waiting_ad))
 async def process_ad(message: types.Message, state: FSMContext):
     config['ad_message'] = message.text
@@ -512,7 +509,9 @@ async def main():
     await user_client.start(phone=PHONE_NUMBER)
     me = await user_client.get_me()
     print(f"👤 Userbot: {me.first_name} ({me.phone})")
-    print(f"🤖 Control Bot: @{control_bot.username}")
+
+    bot_info = await control_bot.get_me()
+    print(f"🤖 Control Bot: @{bot_info.username}")
 
     await collect_groups()
     print(f"📋 المجموعات: {len(all_groups)}")
